@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 30px 16px; color: #222; }
+    h1 { text-align: center; font-size: 26px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 10px; padding: 20px; max-width: 520px; margin: 0 auto 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    input, select { width: 100%; padding: 9px 12px; margin: 6px 0 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    button { width: 100%; padding: 10px; background: #222; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #444; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 0 auto 20px; }
+    .stat { background: white; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+    .stat-value { font-size: 22px; font-weight: bold; color: #e05; }
+    .tx { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .tx:last-child { border-bottom: none; }
+    .tx-left { display: flex; flex-direction: column; }
+    .tx-name { font-size: 15px; }
+    .tx-meta { font-size: 12px; color: #999; margin-top: 2px; }
+    .tx-right { display: flex; align-items: center; gap: 12px; }
+    .tx-amount { font-weight: bold; font-size: 15px; }
+    .del { background: none; border: none; color: #ccc; cursor: pointer; font-size: 18px; padding: 0; width: auto; }
+    .del:hover { color: #e00; background: none; }
+    .empty { text-align: center; color: #bbb; padding: 20px 0; font-size: 14px; }
+    label { font-size: 13px; color: #555; }
+  </style>
+</head>
+<body>
+
+<h1> Expense Tracker</h1>
+
+<div class="summary">
+  <div class="stat">
+    <div class="stat-label">Total Spent</div>
+    <div class="stat-value" id="total">₹0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Transactions</div>
+    <div class="stat-value" id="count" style="color:#333">0</div>
+  </div>
+</div>
+
+<div class="card">
+  <label>Description</label>
+  <input type="text" id="desc" placeholder="e.g. Lunch, Bus fare, Books">
+  <label>Category</label>
+  <select id="cat">
+    <option>Food</option>
+    <option>Transport</option>
+    <option>Shopping</option>
+    <option>Entertainment</option>
+    <option>Education</option>
+    <option>Health</option>
+    <option>Other</option>
+  </select>
+  <label>Amount (₹)</label>
+  <input type="number" id="amount" placeholder="0" min="0">
+  <button onclick="addTransaction()">+ Add Transaction</button>
+</div>
+
+<div class="card">
+  <h2 style="font-size:16px; margin-bottom:14px;">Recent Transactions</h2>
+  <div id="list"><div class="empty">No transactions yet. Add one above!</div></div>
+</div>
+
+<script>
+  let transactions = [];
+
+  function addTransaction() {
+    const desc = document.getElementById('desc').value.trim();
+    const cat = document.getElementById('cat').value;
+    const amount = parseFloat(document.getElementById('amount').value);
+
+    if (!desc || isNaN(amount) || amount <= 0) {
+      alert('Please enter a description and a valid amount.');
+      return;
+    }
+
+    transactions.unshift({ id: Date.now(), desc, cat, amount });
+    document.getElementById('desc').value = '';
+    document.getElementById('amount').value = '';
+    render();
+  }
+
+  function deleteTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    render();
+  }
+
+  function render() {
+    const total = transactions.reduce((sum, t) => sum + t.amount, 0);
+    document.getElementById('total').textContent = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('count').textContent = transactions.length;
+
+    const list = document.getElementById('list');
+    if (transactions.length === 0) {
+      list.innerHTML = '<div class="empty">No transactions yet. Add one above!</div>';
+      return;
+    }
+    list.innerHTML = transactions.map(t => `
+      <div class="tx">
+        <div class="tx-left">
+          <span class="tx-name">${t.desc}</span>
+          <span class="tx-meta">${t.cat}</span>
+        </div>
+        <div class="tx-right">
+          <span class="tx-amount">₹${t.amount.toLocaleString('en-IN')}</span>
+          <button class="del" onclick="deleteTransaction(${t.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('amount').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTransaction();
+  });
+</script>
+
+</body>
+</html>
